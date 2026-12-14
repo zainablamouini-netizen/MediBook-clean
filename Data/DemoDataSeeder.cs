@@ -10,7 +10,23 @@ public static class DemoDataSeeder
         ("Amina", "El Idrissi", "Médecine générale", "Cabinet de démonstration — Casablanca"),
         ("Youssef", "Benjelloun", "Cardiologie", "Cabinet de démonstration — Rabat"),
         ("Salma", "Alaoui", "Dermatologie", "Cabinet de démonstration — Marrakech"),
-        ("Omar", "Berrada", "Pédiatrie", "Cabinet de démonstration — Fès")
+        ("Omar", "Berrada", "Pédiatrie", "Cabinet de démonstration — Fès"),
+        ("Mehdi", "Tazi", "Ophtalmologie", "Cabinet de démonstration — Casablanca"),
+        ("Imane", "Chraibi", "ORL", "Cabinet de démonstration — Rabat"),
+        ("Hamza", "Lahlou", "Neurologie", "Cabinet de démonstration — Marrakech"),
+        ("Kenza", "Amrani", "Gynécologie", "Cabinet de démonstration — Fès"),
+        ("Rachid", "Fassi", "Orthopédie", "Cabinet de démonstration — Tanger"),
+        ("Ghita", "Mansouri", "Endocrinologie", "Cabinet de démonstration — Agadir"),
+        ("Adil", "Zniber", "Gastro-entérologie", "Cabinet de démonstration — Meknès"),
+        ("Meryem", "Lakhdar", "Rhumatologie", "Cabinet de démonstration — Oujda"),
+        ("Nabil", "Kabbaj", "Urologie", "Cabinet de démonstration — Kénitra"),
+        ("Hajar", "El Fadili", "Pneumologie", "Cabinet de démonstration — Tétouan"),
+        ("Anas", "El Gharbi", "Ophtalmologie", "Cabinet de démonstration — Safi"),
+        ("Samira", "Belkacem", "Médecine générale", "Cabinet de démonstration — El Jadida"),
+        ("Karim", "El Mansouri", "Cardiologie", "Cabinet de démonstration — Beni Mellal"),
+        ("Sara", "Ouazzani", "Dermatologie", "Cabinet de démonstration — Nador"),
+        ("Bilal", "Chafik", "Pédiatrie", "Cabinet de démonstration — Laâyoune"),
+        ("Laila", "El Khatib", "Neurologie", "Cabinet de démonstration — Essaouira")
     ];
 
     private static readonly TimeSpan[] DemoSlotTimes =
@@ -22,13 +38,33 @@ public static class DemoDataSeeder
 
     public static async Task SeedAsync(AppDbContext context)
     {
-        if (!await context.Medecins.AnyAsync())
+        var hasRealDoctors = await context.Medecins.AnyAsync(medecin => !medecin.IsDemo);
+        var hasDemoDoctors = await context.Medecins.AnyAsync(medecin => medecin.IsDemo);
+
+        if (!hasRealDoctors || hasDemoDoctors)
         {
             var specialties = await context.Specialites.ToListAsync();
+            var existingDemoDoctors = await context.Medecins
+                .Where(medecin => medecin.IsDemo)
+                .Select(medecin => new
+                {
+                    medecin.Prenom,
+                    medecin.Nom,
+                    Specialite = medecin.Specialite.Libelle
+                })
+                .ToListAsync();
+            var existingDemoKeys = existingDemoDoctors
+                .Select(medecin => (medecin.Prenom, medecin.Nom, medecin.Specialite))
+                .ToHashSet();
             var doctors = new List<Medecin>();
 
             foreach (var demoDoctor in DemoDoctors)
             {
+                if (!existingDemoKeys.Add((demoDoctor.Prenom, demoDoctor.Nom, demoDoctor.Specialite)))
+                {
+                    continue;
+                }
+
                 var specialty = specialties.FirstOrDefault(
                     item => item.Libelle == demoDoctor.Specialite);
 
@@ -49,8 +85,11 @@ public static class DemoDataSeeder
                 });
             }
 
-            context.Medecins.AddRange(doctors);
-            await context.SaveChangesAsync();
+            if (doctors.Count > 0)
+            {
+                context.Medecins.AddRange(doctors);
+                await context.SaveChangesAsync();
+            }
         }
 
         await SeedUpcomingSlotsAsync(context);
