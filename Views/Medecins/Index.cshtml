@@ -1,9 +1,9 @@
-@model IEnumerable<WebApplication2.Models.Medecin>
+@model IEnumerable<MediBook.ViewModels.DoctorDirectoryItemViewModel>
 @{
     ViewData["Title"] = "Médecins";
     var doctors = Model.ToList();
     var specialties = doctors
-        .Select(medecin => medecin.Specialite.Libelle)
+        .Select(medecin => medecin.Specialite)
         .Distinct()
         .OrderBy(libelle => libelle)
         .ToList();
@@ -14,7 +14,7 @@
         <div>
             <p class="eyebrow">L’annuaire MediBook</p>
             <h1 id="page-title">Trouver un médecin</h1>
-            <p class="directory-intro">Recherchez par nom, spécialité ou cabinet. Les profils inscrits ne sont pas vérifiés.</p>
+            <p class="directory-intro">Recherchez par nom, spécialité ou cabinet. Les profils marqués « Démo » sont fictifs.</p>
         </div>
         <div class="total-count" aria-label="Nombre de médecins">
             <strong>@doctors.Count</strong>
@@ -53,16 +53,16 @@
         {
             @foreach (var medecin in doctors)
             {
-                var searchText = $"{medecin.Nom} {medecin.Prenom} {medecin.Specialite.Libelle} {medecin.Cabinet}";
+                var searchText = $"{medecin.Nom} {medecin.Prenom} {medecin.Specialite} {medecin.Cabinet}";
                 var portraitNumber = ((medecin.Id - 1) % 4) + 1;
                 var portraitPath = $"~/images/doctor-avatar-{portraitNumber}.svg";
-                <article class="doctor-card" data-doctor-row data-search="@searchText" data-specialty="@medecin.Specialite.Libelle">
+                <article class="doctor-card" data-doctor-row data-search="@searchText" data-specialty="@medecin.Specialite">
                     <div class="doctor-card-portrait">
                         <img src="@Url.Content(portraitPath)" asp-append-version="true" alt="" aria-hidden="true" />
-                        <span class="specialty-tag">@medecin.Specialite.Libelle</span>
+                        <span class="specialty-tag">@medecin.Specialite</span>
                     </div>
                     <div class="doctor-card-content">
-                        <p class="doctor-card-kicker">Votre praticien</p>
+                        <p class="doctor-card-kicker">@(medecin.IsDemo ? "Profil de démonstration — fictif" : "Votre praticien")</p>
                         <h2>Dr @medecin.Prenom @medecin.Nom</h2>
                         <p class="doctor-card-location">
                             <span class="doctor-location-dot" aria-hidden="true"></span>
@@ -72,6 +72,22 @@
                         {
                             <a class="doctor-card-phone" href="tel:@medecin.Telephone">@medecin.Telephone</a>
                         }
+                        <div class="doctor-card-availability">
+                            <strong>Prochains créneaux</strong>
+                            @if (medecin.AvailableSlots.Count == 0)
+                            {
+                                <span>Aucun créneau disponible pour le moment.</span>
+                            }
+                            else
+                            {
+                                <ul>
+                                    @foreach (var slot in medecin.AvailableSlots)
+                                    {
+                                        <li>@slot.ToString("ddd dd/MM 'à' HH:mm", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
                     </div>
                     <div class="doctor-card-footer">
                         <a class="appointment-link" asp-controller="RendezVous" asp-action="Create" asp-route-medecinId="@medecin.Id">

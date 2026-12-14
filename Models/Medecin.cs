@@ -22,6 +22,8 @@ public class Medecin
 
     public ApplicationUser? User { get; set; }
 
+    public bool IsDemo { get; set; }
+
     public int SpecialiteId { get; set; }
 
     public Specialite Specialite { get; set; } = null!;

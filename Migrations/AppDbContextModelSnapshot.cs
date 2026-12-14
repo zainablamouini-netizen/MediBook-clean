@@ -252,6 +252,9 @@ namespace MediBook.Migrations
                     b.Property<string>("Cabinet")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Nom")
                         .IsRequired()
                         .HasMaxLength(100)

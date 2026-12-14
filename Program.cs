@@ -42,6 +42,7 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var dbContext = services.GetRequiredService<AppDbContext>();
     await dbContext.Database.MigrateAsync();
+    await DemoDataSeeder.SeedAsync(dbContext);
 
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
     foreach (var roleName in new[] { "Admin", "Patient", "Medecin" })

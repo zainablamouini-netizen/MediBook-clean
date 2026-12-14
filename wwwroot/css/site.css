@@ -621,6 +621,36 @@ a {
     text-underline-offset: 3px;
 }
 
+.doctor-card-availability {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.doctor-card-availability strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--ink);
+    font-size: 12px;
+}
+
+.doctor-card-availability ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.doctor-card-availability li {
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--mint);
+    color: var(--teal-dark);
+    white-space: nowrap;
+}
+
 .doctor-card-footer {
     display: flex;
     justify-content: flex-end;
