@@ -10,7 +10,7 @@ namespace MediBook.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(name: "Clients");
+            migrationBuilder.Sql("""DROP TABLE IF EXISTS "Clients";""");
         }
 
         /// <inheritdoc />
