@@ -4,7 +4,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WebApplication2.Models;
 
-var builder = WebApplication.CreateBuilder(args);
+const string ResetAccountPasswordArgument = "--reset-account-password";
+var resetAccountPassword = args.Contains(ResetAccountPasswordArgument, StringComparer.Ordinal);
+var builderArguments = args
+    .Where(argument => argument != ResetAccountPasswordArgument)
+    .ToArray();
+var builder = WebApplication.CreateBuilder(builderArguments);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
@@ -110,6 +115,19 @@ using (var scope = app.Services.CreateScope())
             }
         }
     }
+}
+
+if (resetAccountPassword)
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException(
+            "Account password resets are only available in the Development environment.");
+    }
+
+    await LocalAccountPasswordReset.RunAsync(app.Services);
+    await app.DisposeAsync();
+    return;
 }
 
 app.UseStaticFiles();
