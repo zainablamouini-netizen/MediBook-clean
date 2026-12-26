@@ -1,0 +1,41 @@
+@model MediBook.ViewModels.AppointmentCreateViewModel
+@{
+    ViewData["Title"] = "Prendre rendez-vous";
+}
+
+<section class="form-page" aria-labelledby="page-title">
+    <div class="appointment-heading">
+        <div>
+            <p class="eyebrow">Réservation patient</p>
+            <h1 id="page-title">Prendre rendez-vous</h1>
+            <p class="directory-intro">Choisissez un créneau proposé par le médecin. Vous pourrez retrouver la demande dans votre espace.</p>
+        </div>
+        <img src="~/images/home-calendar.svg" asp-append-version="true" alt="" />
+    </div>
+
+    <form asp-action="Create" method="post" class="appointment-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <input asp-for="MedecinId" type="hidden" />
+        <div class="form-field">
+            <label asp-for="CreneauId">Médecin et créneau disponible</label>
+            <select asp-for="CreneauId" asp-items="Model.Creneaux">
+                <option value="0">Sélectionnez un créneau</option>
+            </select>
+            <span asp-validation-for="CreneauId" class="field-error"></span>
+            @if (Model.Creneaux.Count == 0)
+            {
+                <p class="field-error">Aucun créneau n'est actuellement disponible. Revenez plus tard.</p>
+            }
+        </div>
+        <div class="form-field">
+            <label asp-for="Motif">Motif (facultatif)</label>
+            <textarea asp-for="Motif" rows="3" maxlength="500" placeholder="Évitez d'indiquer des informations médicales sensibles."></textarea>
+            <span asp-validation-for="Motif" class="field-error"></span>
+        </div>
+        <p class="privacy-note">Votre rendez-vous sera enregistré dans votre compte patient. Ne saisissez pas de données médicales sensibles dans le motif.</p>
+        <div class="form-actions">
+            <button type="submit" class="home-action">Confirmer le rendez-vous</button>
+            <a class="secondary-action" asp-controller="Medecins" asp-action="Index">Annuler</a>
+        </div>
+    </form>
+</section>

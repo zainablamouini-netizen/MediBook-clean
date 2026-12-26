@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Accueil";
+}
+<section class="home-intro" aria-labelledby="home-title">
+    <div class="home-copy">
+        <p class="eyebrow">Votre parcours santé, simplement</p>
+        <h1 id="home-title">Un rendez-vous médical, sans parcours compliqué.</h1>
+        <p class="home-description">
+            Parcourez l’annuaire, choisissez un créneau proposé par le médecin et retrouvez vos réservations dans votre espace.
+        </p>
+        <div class="home-actions">
+            <a class="home-action" asp-controller="Medecins" asp-action="Index">
+                Trouver un médecin <span aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="secondary-action" asp-controller="Assistant" asp-action="Index">Une question ? Consultez la FAQ</a>
+        </div>
+        <p class="home-note">Prenez le temps de choisir le praticien qui vous convient.</p>
+    </div>
+    <div class="home-visual">
+        <img src="~/images/home-consultation.svg" asp-append-version="true"
+             alt="Illustration d’une médecin qui échange avec une patiente dans un cabinet." />
+    </div>
+</section>
+
+<section class="home-features" aria-labelledby="home-steps-title">
+    <div class="home-features-heading">
+        <p class="eyebrow">Comment ça marche ?</p>
+        <h2 id="home-steps-title">Trois étapes, à votre rythme.</h2>
+    </div>
+    <article class="home-feature-card">
+        <img src="~/images/home-doctor.svg" asp-append-version="true" alt="" />
+        <span class="step-number">01</span>
+        <h3>Choisissez un médecin</h3>
+        <p>Comparez les spécialités et les informations du cabinet pour trouver un praticien adapté.</p>
+    </article>
+    <article class="home-feature-card">
+        <img src="~/images/home-calendar.svg" asp-append-version="true" alt="" />
+        <span class="step-number">02</span>
+        <h3>Choisissez un créneau</h3>
+        <p>Réservez simplement l’un des horaires proposés par le médecin.</p>
+    </article>
+    <article class="home-feature-card">
+        <img src="~/images/home-assistant.svg" asp-append-version="true" alt="" />
+        <span class="step-number">03</span>
+        <h3>Gardez le fil</h3>
+        <p>Retrouvez le statut de vos rendez-vous depuis votre espace patient.</p>
+    </article>
+</section>
