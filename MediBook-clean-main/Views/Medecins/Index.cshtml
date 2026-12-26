@@ -1,0 +1,136 @@
+@model IEnumerable<MediBook.ViewModels.DoctorDirectoryItemViewModel>
+@{
+    ViewData["Title"] = "Médecins";
+    var doctors = Model.ToList();
+    var specialties = doctors
+        .Select(medecin => medecin.Specialite)
+        .Distinct()
+        .OrderBy(libelle => libelle)
+        .ToList();
+}
+
+<section aria-labelledby="page-title">
+    <div class="directory-heading">
+        <div>
+            <p class="eyebrow">L’annuaire MediBook</p>
+            <h1 id="page-title">Trouver un médecin</h1>
+            <p class="directory-intro">Recherchez par nom, spécialité ou cabinet. Les profils marqués « Démo » sont fictifs.</p>
+        </div>
+        <div class="total-count" aria-label="Nombre de médecins">
+            <strong>@doctors.Count</strong>
+            <span>médecin@(doctors.Count > 1 ? "s" : "")</span>
+        </div>
+    </div>
+
+    <section class="directory-tools" aria-label="Filtres des médecins">
+        <div class="field field-search">
+            <label for="doctor-search">Rechercher</label>
+            <input id="doctor-search" type="search" placeholder="Nom, spécialité ou cabinet" autocomplete="off" />
+        </div>
+        <div class="field field-specialty">
+            <label for="specialty-filter">Spécialité</label>
+            <select id="specialty-filter">
+                <option value="">Toutes les spécialités</option>
+                @foreach (var specialty in specialties)
+                {
+                    <option value="@specialty">@specialty</option>
+                }
+            </select>
+        </div>
+        <p class="result-count" id="result-count" aria-live="polite">@doctors.Count résultat@(doctors.Count > 1 ? "s" : "")</p>
+    </section>
+
+    <div class="doctor-grid" id="doctor-list">
+        @if (doctors.Count == 0)
+        {
+            <div class="directory-empty">
+                <img src="~/images/home-doctor.svg" asp-append-version="true" alt="" />
+                <strong>Aucun médecin pour le moment</strong>
+                <span>Les profils apparaîtront ici lorsqu’ils seront ajoutés.</span>
+            </div>
+        }
+        else
+        {
+            @foreach (var medecin in doctors)
+            {
+                var searchText = $"{medecin.Nom} {medecin.Prenom} {medecin.Specialite} {medecin.Cabinet}";
+                var portraitNumber = ((medecin.Id - 1) % 4) + 1;
+                var portraitPath = $"~/images/doctor-avatar-{portraitNumber}.svg";
+                <article class="doctor-card" data-doctor-row data-search="@searchText" data-specialty="@medecin.Specialite">
+                    <div class="doctor-card-portrait">
+                        <img src="@Url.Content(portraitPath)" asp-append-version="true" alt="" aria-hidden="true" />
+                        <span class="specialty-tag">@medecin.Specialite</span>
+                    </div>
+                    <div class="doctor-card-content">
+                        <p class="doctor-card-kicker">@(medecin.IsDemo ? "Profil de démonstration — fictif" : "Votre praticien")</p>
+                        <h2>Dr @medecin.Prenom @medecin.Nom</h2>
+                        <p class="doctor-card-location">
+                            <span class="doctor-location-dot" aria-hidden="true"></span>
+                            @(string.IsNullOrWhiteSpace(medecin.Cabinet) ? "Cabinet non précisé" : medecin.Cabinet)
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(medecin.Telephone))
+                        {
+                            <a class="doctor-card-phone" href="tel:@medecin.Telephone">@medecin.Telephone</a>
+                        }
+                        <div class="doctor-card-availability">
+                            <strong>Prochains créneaux</strong>
+                            @if (medecin.AvailableSlots.Count == 0)
+                            {
+                                <span>Aucun créneau disponible pour le moment.</span>
+                            }
+                            else
+                            {
+                                <ul>
+                                    @foreach (var slot in medecin.AvailableSlots)
+                                    {
+                                        <li>@slot.ToString("ddd dd/MM 'à' HH:mm", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+                    <div class="doctor-card-footer">
+                        <a class="appointment-link" asp-controller="RendezVous" asp-action="Create" asp-route-medecinId="@medecin.Id">
+                            Voir les créneaux <span aria-hidden="true">&#8594;</span>
+                        </a>
+                    </div>
+                </article>
+            }
+            <div class="directory-empty directory-no-results" id="no-results" hidden role="status">
+                <img src="~/images/home-doctor.svg" asp-append-version="true" alt="" />
+                <strong>Aucun résultat pour cette recherche</strong>
+                <span>Essayez un autre nom ou une autre spécialité.</span>
+            </div>
+        }
+    </div>
+</section>
+
+@if (doctors.Count > 0)
+{
+    <script>
+        const searchInput = document.getElementById("doctor-search");
+        const specialtyFilter = document.getElementById("specialty-filter");
+        const doctorRows = [...document.querySelectorAll("[data-doctor-row]")];
+        const noResults = document.getElementById("no-results");
+        const resultCount = document.getElementById("result-count");
+
+        function filterDoctors() {
+            const query = searchInput.value.trim().toLocaleLowerCase("fr");
+            const specialty = specialtyFilter.value;
+            let visibleCount = 0;
+
+            for (const row of doctorRows) {
+                const matchesQuery = row.dataset.search.toLocaleLowerCase("fr").includes(query);
+                const matchesSpecialty = !specialty || row.dataset.specialty === specialty;
+                row.hidden = !matchesQuery || !matchesSpecialty;
+                visibleCount += row.hidden ? 0 : 1;
+            }
+
+            noResults.hidden = visibleCount > 0;
+            resultCount.textContent = `${visibleCount} résultat${visibleCount > 1 ? "s" : ""}`;
+        }
+
+        searchInput.addEventListener("input", filterDoctors);
+        specialtyFilter.addEventListener("change", filterDoctors);
+    </script>
+}

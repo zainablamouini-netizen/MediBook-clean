@@ -1,0 +1,31 @@
+@model MediBook.ViewModels.CreneauMedecinEditViewModel
+@{
+    ViewData["Title"] = "Modifier un créneau";
+}
+
+<section class="form-page" aria-labelledby="page-title">
+    <p class="eyebrow">Espace professionnel</p>
+    <div class="admin-page-heading">
+        <h1 id="page-title" class="admin-title">Modifier un créneau</h1>
+        <a class="secondary-action" asp-action="Index">Retour à mon espace</a>
+    </div>
+
+    <form asp-action="ModifierCreneau" method="post" class="appointment-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <input asp-for="Id" type="hidden" />
+        <div class="form-field">
+            <label for="DateHeure">Date et heure</label>
+            <input name="DateHeure" id="DateHeure" type="datetime-local" required
+                   value="@Model.DateHeure?.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)" />
+            <span asp-validation-for="DateHeure" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label for="DureeMinutes">Durée (minutes)</label>
+            <input name="DureeMinutes" id="DureeMinutes" type="number" min="10" max="240" step="5" required value="@Model.DureeMinutes" />
+            <span asp-validation-for="DureeMinutes" class="field-error"></span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="home-action">Enregistrer</button>
+        </div>
+    </form>
+</section>
