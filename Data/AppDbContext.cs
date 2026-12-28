@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using WebApplication2.Models;
-
+/** updated version of AppDbcontext **/
 namespace MediBook.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options)
