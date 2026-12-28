@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplication2.Models;
 
+
+/** updated version of controller **/
 namespace MediBook.Controllers;
 
 [Authorize(Roles = "Admin")]
