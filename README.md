@@ -1,4 +1,4 @@
-# MediBook
+# MediBook project .net
 
 MediBook est une application web de gestion des rendez-vous médicaux. Elle met en relation des patients et des médecins, et permet à chacun d'accéder aux fonctionnalités correspondant à son rôle.
 
