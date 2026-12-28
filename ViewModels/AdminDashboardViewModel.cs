@@ -1,5 +1,6 @@
 namespace MediBook.ViewModels;
 
+/** admin model **/
 public class AdminDashboardViewModel
 {
     public int MedecinsCount { get; set; }
