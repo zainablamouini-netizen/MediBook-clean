@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 
+
+//** updated model section **//
 namespace WebApplication2.Models;
 
 public class ApplicationUser : IdentityUser
