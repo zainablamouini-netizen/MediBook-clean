@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WebApplication2.Models;
 
+/** local account class for application handling **/
 namespace MediBook.Services;
 
 public static class LocalAccountPasswordReset
